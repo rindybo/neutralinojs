@@ -21,6 +21,7 @@ struct tray {
   HICON icon = NULL;
   #endif
   struct tray_menu *menu;
+  const char *title = NULL;
 };
 
 struct tray_menu {
@@ -67,10 +68,14 @@ typedef void (*app_indicator_set_status_func)(AppIndicator *self, AppIndicatorSt
 typedef void (*app_indicator_set_menu_func)(AppIndicator *self, GtkMenu *menu);
 typedef void (*app_indicator_set_icon_func)(AppIndicator *self, const gchar *icon_name);
 
+typedef void (*app_indicator_set_title_func)(AppIndicator *self, const gchar *title);
+
 app_indicator_new_func app_indicator_new = NULL;
 app_indicator_set_status_func app_indicator_set_status = NULL;
 app_indicator_set_menu_func app_indicator_set_menu = NULL;
 app_indicator_set_icon_func app_indicator_set_icon = NULL;
+
+app_indicator_set_title_func app_indicator_set_title = NULL;
 
 static AppIndicator *indicator = NULL;
 static int loop_result = 0;
@@ -101,6 +106,8 @@ int load_app_indicator() {
   app_indicator_set_status = (app_indicator_set_status_func)(dlsym(dlib, "app_indicator_set_status"));
   app_indicator_set_menu = (app_indicator_set_menu_func)(dlsym(dlib, "app_indicator_set_menu"));
   app_indicator_set_icon = (app_indicator_set_icon_func)(dlsym(dlib, "app_indicator_set_icon"));
+
+ app_indicator_set_title = (app_indicator_set_title_func)(dlsym(dlib, "app_indicator_set_title"));
 
   return 0;
 }
@@ -165,6 +172,10 @@ static void tray_update(struct tray *tray) {
   // GTK is all about reference counting, so previous menu should be destroyed
   // here
   app_indicator_set_menu(indicator, GTK_MENU(_tray_menu(tray->menu)));
+
+  if (tray->title != NULL && app_indicator_set_title != NULL) {
+	app_indicator_set_title(indicator,  tray->title);
+  }
 }
 
 static void tray_exit() { loop_result = -1; }

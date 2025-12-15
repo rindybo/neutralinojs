@@ -643,6 +643,8 @@ json setTray(const json &input) {
     #endif
     json output;
 
+    static string trayTitleString;
+
     if(helpers::hasField(input, "menuItems")) {
         int menuCount = input["menuItems"].size();
         menus[menuCount - 1] = { nullptr, nullptr, 0, 0, nullptr, nullptr };
@@ -671,6 +673,11 @@ json setTray(const json &input) {
     }
 
     tray.menu = menus;
+
+	if(helpers::hasField(input, "title")) {
+		trayTitleString = input["title"].get<string>();
+		tray.title = trayTitleString.c_str();
+	}
 
     if(helpers::hasField(input, "icon")) {
         string iconPath = input["icon"].get<string>();
